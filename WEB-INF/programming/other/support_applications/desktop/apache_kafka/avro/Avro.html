@@ -1,0 +1,105 @@
+<!--html_style_version_1-->
+<!DOCTYPE HTML>
+<html lang="ru">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Avro</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="shortcut icon" href="/shortcut_icon.ico" type="image/png">
+    <script src="/script.js"></script>
+</head>
+
+<body>
+<div><a href="../Kafka.html" class="backButton"></a></div>
+<div class="bodyStyle">
+    <h1>Avro</h1>
+
+    <div class="todo">
+        <h2>Проработать</h2>
+        <ol>
+            -На каких этапах разработки нужно добавлять avro схемы?
+            -Когда генерируется и где должна храниться схема
+            -Как схема передаётся между консьюмерами
+            -Как происходит процесс обновления схем
+            <li></li>
+        </ol>
+    </div>
+
+    <section>
+        <h2>Что это</h2>
+        <p>Apache Avro это формат сериализации данных, популярный в экосистеме Kafka и Hadoop. Схема описывается в
+            JSON и определяет структуру данных. Данные хранятся в компактном бинарном виде, без имён полей.
+        </p>
+        <p>Пример схемы:</p>
+        <pre>
+{
+  "type": "record",
+  "name": "User",
+  "namespace": "com.example",
+  "fields": [
+    {"name": "id", "type": "long"},
+    {"name": "name", "type": "string"},
+    {"name": "email", "type": ["null", "string"], "default": null},
+    {"name": "age", "type": "int", "default": 0}
+  ]
+}
+        </pre>
+    </section>
+
+    <section>
+        <h2>Основные разделы</h2>
+        <ul>
+            <li><a class="anchor" href="#howItWorks">Как она работает</a></li>
+            <li><a class="anchor" href="#entities">Basic entities</a></li>
+            <li><a href="architecture/Architecture.html">Ссылки на другие страницы</a></li>
+        </ul>
+    </section>
+
+    <section>
+        <h2 id="howItWorks">Особенности</h2>
+        <ul>
+            <li>Avro сериализует данные строго по схеме, поэтому каждое поле должно быть заполнено. Если поля нет и
+                у него нет default, будет ошибка.
+            </li>
+            <li>Схема нужна и для записи, и для чтения. Данные без схемы не расшифровать. В файлах Avro (Object Container
+                Files) схема хранится в заголовке, а в Kafka обычно используется Schema Registry, и в сообщении
+                передаётся только ID схемы.
+            </li>
+            <li>Компактность. Нет имён полей и разделителей, поэтому данные меньше, чем в JSON.</li>
+            <li>Эволюция схем. Можно менять схему, сохраняя совместимость между версиями.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Типы данных:</h2>
+        <ul>
+            <li>Примитивные: null, boolean, int, long, float, double, bytes, string.</li>
+            <li>Сложные: record, enum, array, map, union, fixed.</li>
+            <li>Логические типы (надстройка над примитивами): decimal, date, timestamp-millis, uuid</li>
+            <li>и др.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Эволюция и совместимость</h2>
+        <h3>Совместимость</h3>
+        <ul>
+            <li>Backward - новая схема читает старые данные.</li>
+            <li>Forward - старая схема читает новые данные</li>
+            <li>Full - оба варианта</li>
+        </ul>
+
+        <h3>Правила безопасных изменений:</h3>
+        <ul>
+            <li>Добавляйте поля только с default.</li>
+            <li>Удаляйте только поля, у которых есть default.</li>
+            <li>Для необязательных полей используйте union ["null", "string"], причём null ставьте первым, если default равен null.</li>
+            <li>Переименование делайте через aliases.</li>
+            <li>Не меняйте тип поля без необходимости (допустимы только промоушены, например int → long).</li>
+        </ul>
+    </section>
+
+</div>
+</body>
+<script>setBackButtonHeight();</script>
+</html>
