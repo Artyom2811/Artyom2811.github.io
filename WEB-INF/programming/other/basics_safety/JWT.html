@@ -1,0 +1,174 @@
+<!--html_style_version_1-->
+<!DOCTYPE HTML>
+<html lang="ru">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>JWT</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="shortcut icon" href="/shortcut_icon.ico" type="image/png">
+    <script src="/script.js"></script>
+</head>
+
+<body>
+<div><a href="BasicsSafety.html" class="backButton"></a></div>
+<div class="bodyStyle">
+    <h1>JWT(JSON Web Tokens)</h1>
+
+    <div class="todo">
+        <h2>Проработать</h2>
+        <ol>
+            <li><a href="habr.com/ru/articles/340146/">Пять простых шагов для понимания JSON Web Tokens (JWT)</a></li>
+        </ol>
+    </div>
+
+    <section>
+        <h2>Что это</h2>
+        <p>JWT(JSON Web Tokens) - JSON-объект, который определен в стандарте RFC 7519. Нужен для безопасного способа
+            передачи информации.
+        </p>
+        <p>Token - в отличии, от session более современный подход авторизации.</p>
+        <p>В Session сервер хранит состояние пользователя, а при JWT клиент отправляет токен, который сервер может
+            проверить без обращения к хранилищу сессий(DB, Redis, etc.).
+        </p>
+    </section>
+
+    <section>
+        <h2>Основные разделы</h2>
+        <ul>
+            <li><a class="anchor" href="#howItWorks">Как она работает</a></li>
+            <li><a class="anchor" href="#entities">Basic entities</a></li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Особенности</h2>
+        <ul>
+            <li>Для публичного API(SSO и др.) и Микросервисной архитектуры, мобильных приложений</li>
+            <li>Несколько экземпляров сервера могут проверять один токен, используя общий key или public key.</li>
+            <li>Сервер может проверить токен без обращения к DB или Redis на каждом запросе.</li>
+            <li>Refresh token: позволяет получить новый access token.</li>
+            <li>В браузере храниться либо в DOM-хранилищах(sessionStorage/localStorage), либо в тех же Cookies.</li>
+            <li>Короткое время жизни.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Состоит из трех частей разделенный точками. - Header.Payload.Signature</h2>
+        <ul>
+
+            <li>
+            </li>
+            <li>
+            </li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Header(заголовок)</h2>
+        <p>Header - содержит информацию, как должна вычисляться JWT подпись. Пример: {"alg": "HS256",
+            "typ": "JWT"}. Тип - например JWT и алгоритм например - HS256.
+        </p>
+
+        <h3>Алгоритмы</h3>
+        <table class="wikitable">
+            <tbody>
+            <tr><th>Алгоритм</th><th>Тип</th><th>Как работает</th></tr>
+            <tr><td>HS256(HMAC-SHA256)</td><td>Симметричный</td><td>Один secret key для создания и проверки подписи.</td></tr>
+            <tr><td>HS384</td><td>Симметричный</td><td>То же, но используется HMAC-SHA-384.</td></tr>
+            <tr><td>HS512</td><td>Симметричный</td><td>То же, но используется HMAC-SHA-512.</td></tr>
+            <tr><td>RS256</td><td>Асимметричный</td><td>Private ключ подписывает, public проверяет.</td></tr>
+            <tr><td>RS512</td><td>Асимметричный</td><td>RSA с SHA-512.</td></tr>
+            <tr><td>ES256</td><td>Асимметричный</td><td>Подпись на основе эллиптических кривых.</td></tr>
+            <tr><td>ES384</td><td>Асимметричный</td><td>ECDSA с SHA-384.</td></tr>
+            <tr><td>EdDSA</td><td>Асимметричный</td><td>Подпись на основе EdDSA, например Ed25519.</td></tr>
+            <tr><td>PS256</td><td>Асимметричный</td><td>RSA-PSS с SHA-256.</td></tr>
+        </table>
+    </section>
+
+    <section>
+        <h2>Payload(полезная нагрузка)</h2>
+        <p>Payload - содержит поля(claims) которые мы хотим передать. Не шифруется, то есть не безопасно.
+            Пример: {"userID": "1"}
+        </p>
+        <h3>Популярные поля:</h3>
+        <ul>
+            <li>iss(issuer) - издатель токена.</li>
+            <li>role - роль пользователя.</li>
+            <li>sub(subject) - идентификатор субъекта (пользователя).</li>
+            <li>exp(expiration time) - время жизни токена.</li>
+            <li>aud(audience) - получатели токена.</li>
+            <li>nbf(not before) - срок, до которого токен действителен.</li>
+            <li>iat(issued at) - время создания токена.</li>
+            <li>jti(JWT id) - идентификатор токена.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Signature(подписи)</h2>
+        <p>Signature - алгоритм base64ulr кодирует header и payload. Алгоритм соединяет закодированные строки через
+            точку. Далее эту строку хэширует алгоритмом заданным в header на основе нашего секретного ключа.
+            Далее через точки соединяем все 3 компонента.
+        </p>
+    </section>
+
+    <section>
+        <h2>Создание JWT токена:</h2>
+        <ol>
+            <li>Сформировать header(заголовок) - указанными нами параметрами(alg и typ).</li>
+            <li>Сформировать payload (полезная нагрузка) - указанными нами параметрами(claims).</li>
+            <li>Закодировать(не шифруем) header и payload в Base64URL. base64url(header) + "." + base64url(payload)</li>
+            <li>Вычислить подпись - для HS256 (симметричный ключ).
+            <pre>
+signature = HMAC_SHA256(
+  base64url(header) + "." + base64url(payload),
+  secret_key
+)
+            </pre>
+                Для RS256/ES256 подпись создаётся приватным ключом, а проверяется публичным.
+            </li>
+            <li>Закодировать подпись и собрать токен. token = base64url(header) + "." + base64url(payload) + "." + base64url(signature)</li>
+            <li>Пример результата - eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyMTIzIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</li>
+            <li></li>
+            <li></li>
+        </ol>
+        <p>Base64URL отличается от обычного Base64: символы + и / заменяются на - и _, а символы = в конце убираются.</p>
+    </section>
+
+    <section>
+        <h2 id="howItWorks">Как она работает(since v.15)</h2>
+        <ol>
+            <li>User авторизуется(например - через логин и пароль)</li>
+            <li>Сервер Проверяет credentials и выдаёт 2 JWT токена клиенту: Access Token: (действует мало например: 10 минут).
+                Refresh Token: (действует долго например: 7 дней).
+            </li>
+            <li>User хранит токен например, в памяти приложения.</li>
+            <li>User добавляет Access Token в каждый запрос - JWT Authorization: Bearer eyJ...</li>
+            <li>Сервер проверяет токен - подпись, срок действия и claims.</li>
+            <pre>
+Пример:
+GET /profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
+            </pre>
+            <li>Если удачно - возвращает запрошенные данные.</li>
+            <li>Если Access Token истекает - user получает 401 Unauthorized и понимает, что нужно обновить токен.</li>
+            <li>User отправляет Refresh Token - сервер проверяет его подлинность, срок действия, статус отзыва и
+                привязку к пользователю. Если всё корректно, выдаёт новый Access Token.
+            </li>
+            <li>Клиент использует новый Access Token.</li>
+        </ol>
+
+        <h3>Ротация Refresh Token</h3>
+        <p>Если настроена ротация Refresh Token - при обновлении токенов будет создан новый Refresh Token и возвращен,
+        клиенту вместе с новым Access Token.</p>
+
+        <h3>Logout</h3>
+        <p>При выходе пользователя сервер отзывает Refresh Token или соответствующую сессию. Access Token, если он
+            является самодостаточным JWT, может оставаться действительным до истечения срока действия, если сервер
+            не использует дополнительный механизм отзыва.
+        </p>
+    </section>
+
+</div>
+</body>
+<script>setBackButtonHeight();</script>
+</html>

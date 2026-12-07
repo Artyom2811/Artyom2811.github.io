@@ -20,7 +20,7 @@
             <li><a href="youtube.com/watch?v=CRg4OX2gHmE">Kubernetes за 20 минут</a></li>
             <li><a href="habr.com/ru/articles/258443/">Основы Kubernetes</a></li>
             <li><a href="youtube.com/watch?v=lv0DdVLZuHc">Why is Kubernetes Popular | What is Kubernetes?</a></li>
-            <li><a href="knowledgehut.com/blog/devops/docker-swarm-vs-kubernetes">Docker Swarm vs Kubernetes: Top Differences</a></li>
+            <li><a href="knowledgehut.com/blog/devops/docker-swarm-vs-kubernetes">FDocker Swarm vs Kubernetes: Top Differences</a></li>
             <li><a href="habr.com/ru/articles/803717/">Давайте поговорим о Kubernetes</a></li>
             <li><a href="habr.com/ru/companies/timeweb/articles/804259/">Руководство по Kubernetes для хейтеров Kubernetes</a></li>
             <li><a href="youtube.com/watch?v=2yoRWrc0MA0">ВСЕ ЧТО НУЖНО ЗНАТЬ О ДЕПЛОЕ, DOCKER, CI/CD, ЕСЛИ ТЫ НОВИЧОК</a></li>
@@ -40,29 +40,46 @@
 
     <section>
         <h2>Что это</h2>
-    </section>
+        <p>Kubernetes (K8s) — это система для автоматического управления контейнерами, например Docker-контейнерами,
+            в которых работают твои приложения.
+        </p>
+        <p>Если Docker позволяет упаковать Java-приложение в контейнер и запустить его, то Kubernetes помогает управлять
+            множеством таких контейнеров на одном или нескольких серверах.
+        </p>
 
-    <section>
-        <h2>Основные разделы</h2>
+        <h3>Что он делает:</h3>
         <ul>
-            <li><a class="anchor" href="#howItWorks">Как она работает</a></li>
-            <li><a class="anchor" href="#entities">Basic entities</a></li>
-            <li><a href="architecture/Architecture.html">Ссылки на другие страницы</a></li>
+            <li>Автоматически перезапускает упавшие приложения.</li>
+            <li>Масштабирует приложение - если одного экземпляра приложения недостаточно, запустить дополнительные
+                экземпляры(реплики).
+            </li>
+            <li>Распределяет запросы - направляет сетевой трафик к доступным экземплярам приложения.</li>
+            <li>Обновляет приложения - контролировать обновление и при необходимости откатываться.</li>
+            <li>Проверяет состояние приложений - запущен ли сервис и готов ли он принимать запросы. Если экземпляр
+                не готов, Kubernetes может временно убрать его из балансировки.
+            </li>
         </ul>
-    </section>
-
-    <section>
-        <h2 id="howItWorks">Как она работает(since v.15)</h2>
     </section>
 
     <section>
         <h2>Особенности</h2>
         <ul>
-            <li></li>
-            <li></li>
-            <li></li>
-            <li></li>
-            <li></li>
+            <li>Cluster - вся система Kubernetes, состоящая из управляющих компонентов и рабочих узлов.</li>
+            <li>Node - сервер или виртуальная машина, на которой запускаются приложения.</li>
+            <li>Pod - минимальная единица запуска в Kubernetes; обычно содержит один основной контейнер.</li>
+            <li>Deployment - описывает желаемое количество реплик и управляет их обновлением.</li>
+            <li>Service - предоставляет стабильный сетевой адрес для доступа к Pod.</li>
+            <li>ConfigMap/Secret - хранят конфигурацию и данные, требующие особого обращения.</li>
+            <li>Ingress - настраивает HTTP/HTTPS-доступ извне к сервисам через соответствующий контроллер.</li>
+        </ul>
+
+        <h3>Kubernetes vs Docker vs Docker Compose</h3>
+        <ul>
+            <li>Docker - создание и запуск контейнеров.</li>
+            <li>Docker Compose - совместный запуск нескольких контейнеров, например приложения и PostgreSQL.</li>
+            <li>Kubernetes - управление контейнеризированными приложениями, масштабированием, восстановлением и
+                развёртыванием в кластере.
+            </li>
         </ul>
     </section>
 </div>
